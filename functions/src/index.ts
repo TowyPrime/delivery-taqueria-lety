@@ -468,6 +468,7 @@ const MENSAJES_ESTADO: Record<string, string> = {
   pendiente: "Recibimos tu pedido. En breve lo preparamos.",
   preparando: "Tu pedido ya se está preparando.",
   "en preparación": "Tu pedido ya se está preparando.",
+  "listo para entrega": "Tu pedido está en espera de reparto o entrega",
   "en camino": "¡Tu pedido va en camino!",
   entregado: "Tu pedido fue entregado. ¡Buen provecho!",
   cancelado: "Tu pedido fue cancelado. Contáctanos si tienes dudas.",

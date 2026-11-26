@@ -78,8 +78,6 @@ class AnnouncementCard extends StatelessWidget {
                           color: baseColor.withValues(alpha: 0.95),
                           letterSpacing: -0.2,
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 3),
                       Text(
@@ -89,7 +87,7 @@ class AnnouncementCard extends StatelessWidget {
                           color: baseColor.withValues(alpha: 0.8),
                           height: 1.3,
                         ),
-                        maxLines: 2,
+                        maxLines: 3,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ],

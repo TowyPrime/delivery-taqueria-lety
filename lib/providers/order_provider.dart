@@ -1,4 +1,5 @@
 import 'package:cloud_functions/cloud_functions.dart';
+import 'package:delivery_app/utils/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:delivery_app/models/order_model.dart';
@@ -49,10 +50,7 @@ class OrderProvider with ChangeNotifier {
     final snapshot = await _firestore
         .collection('orders')
         .where('userId', isEqualTo: userId)
-        .where(
-          'status',
-          whereIn: ['pendiente', 'preparando', 'en preparación', 'en camino'],
-        )
+        .where('status', whereIn: estadosActivos)
         .orderBy('createdAt', descending: true)
         .get();
     return snapshot.docs.map((doc) => OrderModel.fromFirestore(doc)).toList();
@@ -62,10 +60,7 @@ class OrderProvider with ChangeNotifier {
     return _firestore
         .collection('orders')
         .where('userId', isEqualTo: userId)
-        .where(
-          'status',
-          whereIn: ['pendiente', 'en preparación', 'preparando', 'en camino'],
-        )
+        .where('status', whereIn: estadosActivos)
         .orderBy('createdAt', descending: true)
         .snapshots()
         .map(
