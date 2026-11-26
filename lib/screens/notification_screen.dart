@@ -17,10 +17,12 @@ class NotificationScreen extends StatelessWidget {
       case 'preparando':
       case 'en preparación':
         return 1;
-      case 'en camino':
+      case 'listo para entrega':
         return 2;
-      case 'entregado':
+      case 'en camino':
         return 3;
+      case 'entregado':
+        return 4;
       default:
         return 0;
     }
@@ -66,7 +68,12 @@ class NotificationScreen extends StatelessWidget {
         final int currentStep = _getStatusStep(activeOrder.status);
 
         return ListView(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, AppSpacing.fabClearance),
+          padding: const EdgeInsets.fromLTRB(
+            20,
+            20,
+            20,
+            AppSpacing.fabClearance,
+          ),
           children: [
             Container(
               padding: const EdgeInsets.all(18),
@@ -135,20 +142,29 @@ class NotificationScreen extends StatelessWidget {
               nextIsActive: currentStep >= 2,
             ),
             _StepTile(
-              title: 'Repartidor en camino',
-              subtitle: 'El repartidor va rumbo a tu domicilio.',
-              icon: Icons.directions_bike_rounded,
+              title: 'Pedido listo para entrega',
+              subtitle: 'El pedido está en espera para ser entregado',
+              icon: Icons.backpack_outlined,
               isActive: currentStep >= 2,
               isCurrent: currentStep == 2,
               isLast: false,
               nextIsActive: currentStep >= 3,
             ),
             _StepTile(
+              title: 'Repartidor en camino',
+              subtitle: 'El repartidor va rumbo a tu domicilio.',
+              icon: Icons.directions_bike_rounded,
+              isActive: currentStep >= 3,
+              isCurrent: currentStep == 3,
+              isLast: false,
+              nextIsActive: currentStep >= 4,
+            ),
+            _StepTile(
               title: 'Entregado',
               subtitle: '¡Listo! ¡Buen provecho!',
               icon: Icons.check_circle_rounded,
-              isActive: currentStep >= 3,
-              isCurrent: currentStep == 3,
+              isActive: currentStep >= 4,
+              isCurrent: currentStep == 4,
               isLast: true,
               nextIsActive: false,
             ),

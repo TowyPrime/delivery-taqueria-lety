@@ -43,13 +43,19 @@ service cloud.firestore {
       return isAuthenticated() && request.auth.uid == userId;
     }
 
-    // El rol vive en users/{uid}.role y solo se puede asignar desde la
-    // consola de Firebase (las reglas de users impiden que el usuario lo toque).
-    function isAdmin() {
+  
+    function userRole(){
       return isAuthenticated() &&
-        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
-        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('role', '') == 'admin';
+      exists(/databases/$(database)/documents/users/$(request.auth.uid))
+      ?get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('role', '')
+      :'';
     }
+
+    function hasRole(role){
+       return userRole() == role;
+    }
+
+
 
     function isShortString(v, maxLen) {
       return v is string && v.size() <= maxLen;
@@ -62,6 +68,19 @@ service cloud.firestore {
     // ===============================================================
     // Domain Validators
     // ===============================================================
+
+    function isValidStatus(s){
+      return s is string &&
+      s in [
+        'pendiente',
+        'en preparación',
+        'listo para entrega',
+        'en camino',
+        'entregado',
+        'cobrado',
+        'cancelado'
+      ];
+    }
 
     function userEditableFields() {
       return ['uid', 'nombre', 'apellido', 'telefono', 'direccion', 'updated_at'];
@@ -128,7 +147,7 @@ service cloud.firestore {
 
     match /announcements/{announcementId} {
       allow read: if isAuthenticated();
-      allow write: if isAdmin();
+      allow write: if hasRole('admin');
     }
 
     match /users/{userId} {
@@ -176,31 +195,125 @@ service cloud.firestore {
           request.resource.data.claimId is string;
       }
 
-      function isAdminStatusUpdate() {
-        return isAdmin() &&
-          changedKeys().hasOnly(['status', 'updatedAt']) &&
-          request.resource.data.status is string;
+      function isStatusUpdateShape(){
+        return changedKeys().hasOnly(['status', 'updatedAt']) &&
+        isValidStatus(request.resource.data.status);
       }
 
-      allow read: if isAuthenticated() && (isOrderOwner() || isAdmin());
+      function isAdminStatusUpdate() {
+        return hasRole('admin') &&
+          isStatusUpdateShape() &&
+          isValidStatus(request.resource.data.status) &&
+          request.resource.data.status != 'cancelado';
+      }
+
+      function cocinaCanChange(){
+        return (resource.data.status == 'pendiente' &&
+        request.resource.data.status == 'en preparación') || 
+        (resource.data.status == 'en preparación' &&
+        request.resource.data.status == 'listo para entrega');
+      }
+
+      function isCocinaStatusUpdate(){
+        return hasRole('cocina') &&
+        isStatusUpdateShape()&&
+        cocinaCanChange();
+      }
+
+      function isValidCocinaStatus(s){
+          return s is string &&
+          s in[
+            'pendiente',
+            'en preparación'
+          ];
+      }
+      
+      function cocinaCanRead(){
+        return hasRole('cocina') &&
+        isValidCocinaStatus(resource.data.status);
+      }
+
+    function getOrderType(){
+      return resource.data.get('orderType', 'domicilio');
+    }
+
+  
+
+function cajaCanChange() {
+  return (
+    // Mesa y barra: listo para entrega -> entregado -> cobrado
+    (
+      getOrderType() in ['mesa', 'barra'] && (
+        (resource.data.status == 'listo para entrega' &&
+         request.resource.data.status == 'entregado') ||
+        (resource.data.status == 'entregado' &&
+         request.resource.data.status == 'cobrado')
+      )
+    ) ||
+
+    // Para llevar: listo para entrega -> entregado
+    (
+      getOrderType() == 'para llevar' &&
+      resource.data.status == 'listo para entregado' &&
+      request.resource.data.status == 'entregado'
+    ) ||
+
+    // Domicilio: listo para entrega -> en camino -> entregado
+    (
+      getOrderType() == 'domicilio' && (
+        (resource.data.status == 'listo para entrega' &&
+         request.resource.data.status == 'en camino') ||
+        (resource.data.status == 'en camino' &&
+         request.resource.data.status == 'entregado')
+      )
+    ) ||
+    //Todos: listo para entrega -> en preparación (devolución a cocina)
+
+      (resource.data.status == 'listo para entrega' &&
+      request.resource.data.status == 'en preparación')
+    
+  );
+}
+    function isCajaStatusUpdate(){
+      return hasRole('caja') &&
+      isStatusUpdateShape() &&
+      cajaCanChange();
+    }
+
+    function isValidCajaStatus(s){
+      return s is string &&
+      s in [
+        'listo para entrega',
+        'en camino',
+        'entregado'
+      ];
+    }
+
+    function cajaCanRead(){
+      return hasRole('caja') &&
+      isValidCajaStatus(resource.data.status);
+    }     
+
+
+      allow read: if isAuthenticated() && (isOrderOwner() || hasRole('admin') || cocinaCanRead() || cajaCanRead());
 
       // Los pedidos los crea SOLO la Cloud Function (Admin SDK)
       allow create: if false;
 
       allow update: if isAuthenticated() &&
-        (isOwnerClaim() || isAdminStatusUpdate());
+        (isOwnerClaim() || isAdminStatusUpdate() || isCocinaStatusUpdate() || isCajaStatusUpdate());
 
       allow delete: if false;
     }
 
     match /claims/{claimId} {
       allow read: if isAuthenticated() &&
-        (resource.data.userId == request.auth.uid || isAdmin());
+        (resource.data.userId == request.auth.uid || hasRole('admin'));
 
       allow create: if isAuthenticated() && isValidNewClaim(request.resource.data);
 
       // Solo el admin resuelve reclamaciones (status, resolution, refundAmount)
-      allow update: if isAdmin();
+      allow update: if hasRole('admin');
 
       allow delete: if false;
     }

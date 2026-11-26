@@ -349,6 +349,13 @@ class OrderStatusStyle {
           color: AppColors.primary,
           background: AppColors.primarySoft,
         );
+      case 'listo para entrega':
+        return const OrderStatusStyle(
+          label: 'Pedido listo para entrega',
+          icon: Icons.shopping_bag_rounded,
+          color: AppColors.primary,
+          background: AppColors.primarySoft,
+        );
       case 'en camino':
         return const OrderStatusStyle(
           label: 'En camino',
