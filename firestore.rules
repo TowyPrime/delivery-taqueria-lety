@@ -14,13 +14,6 @@ rules_version = '2';
 //                    colonia, ciudad: string; lat, lng: number|null },
 //   updated_at: timestamp, role: string (SOLO se asigna desde la consola)
 //
-// orders/{orderId}
-//   Los crea SOLO la Cloud Function createCheckout y el webhook de Stripe
-//   (Admin SDK, que ignora estas reglas). La app solo puede:
-//     - cancelar su pedido (status -> 'cancelado') si está pendiente
-//     - marcar su reclamación (hasClaim, claimId, updatedAt)
-//   El admin puede cambiar status / updatedAt.
-//
 // claims/{claimId}
 //   orderId, userId, userName, type, reason, status ('abierta' al crear),
 //   evidenceUrls: list, orderTotal: number, orderStatusAtRequest, contactPhone,
@@ -43,19 +36,16 @@ service cloud.firestore {
       return isAuthenticated() && request.auth.uid == userId;
     }
 
-  
-    function userRole(){
+    function userRole() {
       return isAuthenticated() &&
-      exists(/databases/$(database)/documents/users/$(request.auth.uid))
-      ?get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('role', '')
-      :'';
+        exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        ? get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('role', '')
+        : '';
     }
 
-    function hasRole(role){
-       return userRole() == role;
+    function hasRole(role) {
+      return userRole() == role;
     }
-
-
 
     function isShortString(v, maxLen) {
       return v is string && v.size() <= maxLen;
@@ -69,17 +59,17 @@ service cloud.firestore {
     // Domain Validators
     // ===============================================================
 
-    function isValidStatus(s){
+    function isValidStatus(s) {
       return s is string &&
-      s in [
-        'pendiente',
-        'en preparación',
-        'listo para entrega',
-        'en camino',
-        'entregado',
-        'cobrado',
-        'cancelado'
-      ];
+        s in [
+          'pendiente',
+          'en preparación',
+          'listo para entrega',
+          'en camino',
+          'entregado',
+          'cobrado',
+          'cancelado'
+        ];
     }
 
     function userEditableFields() {
@@ -88,8 +78,10 @@ service cloud.firestore {
 
     function isValidAddress(a) {
       return a is map &&
-        a.keys().hasOnly(['calle', 'numero_exterior', 'numero_interior',
-                          'codigo_postal', 'colonia', 'ciudad', 'lat', 'lng']) &&
+        a.keys().hasOnly([
+          'calle', 'numero_exterior', 'numero_interior',
+          'codigo_postal', 'colonia', 'ciudad', 'lat', 'lng'
+        ]) &&
         isShortString(a.get('calle', ''), 120) &&
         isShortString(a.get('numero_exterior', ''), 30) &&
         isShortString(a.get('numero_interior', ''), 30) &&
@@ -110,12 +102,16 @@ service cloud.firestore {
     }
 
     function isValidNewClaim(d) {
-      return d.keys().hasOnly(['orderId', 'userId', 'userName', 'type', 'reason',
-                               'status', 'evidenceUrls', 'orderTotal',
-                               'orderStatusAtRequest', 'contactPhone',
-                               'createdAt', 'updatedAt']) &&
-        d.keys().hasAll(['orderId', 'userId', 'type', 'reason', 'status',
-                         'evidenceUrls', 'createdAt']) &&
+      return d.keys().hasOnly([
+          'orderId', 'userId', 'userName', 'type', 'reason',
+          'status', 'evidenceUrls', 'orderTotal',
+          'orderStatusAtRequest', 'contactPhone',
+          'createdAt', 'updatedAt'
+        ]) &&
+        d.keys().hasAll([
+          'orderId', 'userId', 'type', 'reason', 'status',
+          'evidenceUrls', 'createdAt'
+        ]) &&
         d.userId == request.auth.uid &&
         d.status == 'abierta' &&
         isShortString(d.orderId, 64) &&
@@ -185,7 +181,6 @@ service cloud.firestore {
         return resource.data.userId == request.auth.uid;
       }
 
-
       // Marcar el pedido como reclamado (una sola vez)
       function isOwnerClaim() {
         return isOrderOwner() &&
@@ -195,113 +190,129 @@ service cloud.firestore {
           request.resource.data.claimId is string;
       }
 
-      function isStatusUpdateShape(){
+      function isStatusUpdateShape() {
         return changedKeys().hasOnly(['status', 'updatedAt']) &&
-        isValidStatus(request.resource.data.status);
+          isValidStatus(request.resource.data.status);
       }
 
       function isAdminStatusUpdate() {
         return hasRole('admin') &&
           isStatusUpdateShape() &&
-          isValidStatus(request.resource.data.status) &&
           request.resource.data.status != 'cancelado';
       }
 
-      function cocinaCanChange(){
-        return (resource.data.status == 'pendiente' &&
-        request.resource.data.status == 'en preparación') || 
-        (resource.data.status == 'en preparación' &&
-        request.resource.data.status == 'listo para entrega');
+      function cocinaCanChange() {
+        return (
+          resource.data.status == 'pendiente' &&
+          request.resource.data.status == 'en preparación'
+        ) || (
+          resource.data.status == 'en preparación' &&
+          request.resource.data.status == 'listo para entrega'
+        );
       }
 
-      function isCocinaStatusUpdate(){
+      function isCocinaStatusUpdate() {
         return hasRole('cocina') &&
-        isStatusUpdateShape()&&
-        cocinaCanChange();
+          isStatusUpdateShape() &&
+          cocinaCanChange();
       }
 
-      function isValidCocinaStatus(s){
-          return s is string &&
-          s in[
+      function isValidCocinaStatus(s) {
+        return s is string &&
+          s in [
             'pendiente',
             'en preparación'
           ];
       }
-      
-      function cocinaCanRead(){
+
+      function cocinaCanRead() {
         return hasRole('cocina') &&
-        isValidCocinaStatus(resource.data.status);
+          isValidCocinaStatus(resource.data.status);
       }
 
-    function getOrderType(){
-      return resource.data.get('orderType', 'domicilio');
-    }
+      function getOrderType() {
+        return resource.data.get('orderType', 'domicilio');
+      }
 
-  
+      function cajaCanChange() {
+        return (
+          // Mesa y barra: listo para entrega -> entregado -> cobrado
+          (
+            getOrderType() in ['mesa', 'barra'] && (
+              (
+                resource.data.status == 'listo para entrega' &&
+                request.resource.data.status == 'entregado'
+              ) || (
+                resource.data.status == 'entregado' &&
+                request.resource.data.status == 'cobrado'
+              )
+            )
+          ) ||
 
-function cajaCanChange() {
-  return (
-    // Mesa y barra: listo para entrega -> entregado -> cobrado
-    (
-      getOrderType() in ['mesa', 'barra'] && (
-        (resource.data.status == 'listo para entrega' &&
-         request.resource.data.status == 'entregado') ||
-        (resource.data.status == 'entregado' &&
-         request.resource.data.status == 'cobrado')
-      )
-    ) ||
+          // Para llevar: listo para entrega -> entregado
+          (
+            getOrderType() == 'para llevar' &&
+            resource.data.status == 'listo para entregar' &&
+            request.resource.data.status == 'entregado'
+          ) ||
 
-    // Para llevar: listo para entrega -> entregado
-    (
-      getOrderType() == 'para llevar' &&
-      resource.data.status == 'listo para entregado' &&
-      request.resource.data.status == 'entregado'
-    ) ||
+          // Domicilio: listo para entrega -> en camino -> entregado
+          (
+            getOrderType() == 'domicilio' && (
+              (
+                resource.data.status == 'listo para entrega' &&
+                request.resource.data.status == 'en camino'
+              ) || (
+                resource.data.status == 'en camino' &&
+                request.resource.data.status == 'entregado'
+              )
+            )
+          ) ||
 
-    // Domicilio: listo para entrega -> en camino -> entregado
-    (
-      getOrderType() == 'domicilio' && (
-        (resource.data.status == 'listo para entrega' &&
-         request.resource.data.status == 'en camino') ||
-        (resource.data.status == 'en camino' &&
-         request.resource.data.status == 'entregado')
-      )
-    ) ||
-    //Todos: listo para entrega -> en preparación (devolución a cocina)
+          // Todos: listo para entrega -> en preparación (devolución a cocina)
+          (
+            resource.data.status == 'listo para entrega' &&
+            request.resource.data.status == 'en preparación'
+          )
+        );
+      }
 
-      (resource.data.status == 'listo para entrega' &&
-      request.resource.data.status == 'en preparación')
-    
-  );
-}
-    function isCajaStatusUpdate(){
-      return hasRole('caja') &&
-      isStatusUpdateShape() &&
-      cajaCanChange();
-    }
+      function isCajaStatusUpdate() {
+        return hasRole('caja') &&
+          isStatusUpdateShape() &&
+          cajaCanChange();
+      }
 
-    function isValidCajaStatus(s){
-      return s is string &&
-      s in [
-        'listo para entrega',
-        'en camino',
-        'entregado'
-      ];
-    }
+      function isValidCajaStatus(s) {
+        return s is string &&
+          s in [
+            'listo para entrega',
+            'en camino',
+            'entregado'
+          ];
+      }
 
-    function cajaCanRead(){
-      return hasRole('caja') &&
-      isValidCajaStatus(resource.data.status);
-    }     
+      function cajaCanRead() {
+        return hasRole('caja') &&
+          isValidCajaStatus(resource.data.status);
+      }
 
-
-      allow read: if isAuthenticated() && (isOrderOwner() || hasRole('admin') || cocinaCanRead() || cajaCanRead());
+      allow read: if isAuthenticated() && (
+        isOrderOwner() ||
+        hasRole('admin') ||
+        cocinaCanRead() ||
+        cajaCanRead()
+      );
 
       // Los pedidos los crea SOLO la Cloud Function (Admin SDK)
       allow create: if false;
 
-      allow update: if isAuthenticated() &&
-        (isOwnerClaim() || isAdminStatusUpdate() || isCocinaStatusUpdate() || isCajaStatusUpdate());
+      allow update: if isAuthenticated() && (
+        isOwnerClaim() ||
+        isAdminStatusUpdate() ||
+        isCocinaStatusUpdate() ||
+        isCajaStatusUpdate()
+      );
 
       allow delete: if false;
     }
