@@ -56,15 +56,12 @@ class UserProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      await _db.collection('users').doc(user.uid).set(
-        {
-          'uid': user.uid,
-          ...data,
-          'updated_at': FieldValue.serverTimestamp(),
-        },
-        SetOptions(merge: true),
-      );
-      
+      await _db.collection('users').doc(user.uid).set({
+        'uid': user.uid,
+        ...data,
+        'updated_at': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+
       // Actualiza el estado local de la app de inmediato
       if (_userData == null) {
         _userData = data;
@@ -88,79 +85,78 @@ class UserProvider extends ChangeNotifier {
     }
   }
 
-  // Cierra sesión 
+  // Cierra sesión
   Future<void> signOut() async {
     await _auth.signOut();
     _userData = null;
     notifyListeners();
   }
 
-  Future<void> changePassword(String newPassword)async{
+  Future<void> changePassword(String newPassword) async {
     final User? user = _auth.currentUser;
-    if(user == null) throw Exception("No hay un usuario autenticado.");
+    if (user == null) throw Exception("No hay un usuario autenticado.");
 
-    try{
-        await user.updatePassword(newPassword);
-    }on FirebaseAuthException catch(e){
+    try {
+      await user.updatePassword(newPassword);
+    } on FirebaseAuthException catch (e) {
       throw _handleAuthException(e);
-      
     }
   }
 
   //Reautenticar usuario
-  Future<void> reauthenticateUser(String currentPassword) async{
+  Future<void> reauthenticateUser(String currentPassword) async {
     final User? user = _auth.currentUser;
-    if(user == null || user.email == null) throw Exception("Usuario no válido.");
+    if (user == null || user.email == null) {
+      throw Exception("Usuario no válido.");
+    }
 
-    try{
-        AuthCredential credential = EmailAuthProvider.credential(
+    try {
+      AuthCredential credential = EmailAuthProvider.credential(
         email: user.email!,
         password: currentPassword,
-        );
-        await user.reauthenticateWithCredential(credential);
-    }on FirebaseAuthException catch(e){
+      );
+      await user.reauthenticateWithCredential(credential);
+    } on FirebaseAuthException catch (e) {
       throw _handleAuthException(e);
     }
   }
 
   //Eliminar cuenta
-  Future<void> deleteUserAccount()async{
+  Future<void> deleteUserAccount() async {
     final User? user = _auth.currentUser;
-    if(user == null) throw Exception('No hay usuario autenticado');
+    if (user == null) throw Exception('No hay usuario autenticado');
 
     final String uid = user.uid;
 
-    try{
-          //Dejar de recibir avisos y borrar el token de este teléfono
-          await PushService.removeToken();
+    try {
+      //Dejar de recibir avisos y borrar el token de este teléfono
+      await PushService.removeToken();
 
-          //Borrar datos de usuario
-          await _db.collection('users').doc(uid).delete();
+      //Borrar datos de usuario
+      await _db.collection('users').doc(uid).delete();
 
-          //borrar cuenta de autenticación
-          await user.delete();
+      //borrar cuenta de autenticación
+      await user.delete();
 
-          //Limpiar estado
-          _userData = null;
-          notifyListeners();
-    }on FirebaseAuthException catch(e){
+      //Limpiar estado
+      _userData = null;
+      notifyListeners();
+    } on FirebaseAuthException catch (e) {
       throw _handleAuthException(e);
-
     }
   }
-
 }
 
 // Manejador de errores amigable para el usuario
-  String _handleAuthException(FirebaseAuthException e) {
-    switch (e.code) {
-      case 'wrong-password':
-        return 'La contraseña actual es incorrecta.';
-      case 'weak-password':
-        return 'La nueva contraseña es demasiado débil.';
-      case 'requires-recent-login':
-        return 'Por seguridad, necesitas reautenticarte primero.';
-      default:
-        return e.message ?? 'Ocurrió un error inesperado.';
-    }
+String _handleAuthException(FirebaseAuthException e) {
+  switch (e.code) {
+    case 'wrong-password':
+      return 'La contraseña actual es incorrecta.';
+    case 'weak-password':
+      return 'La nueva contraseña es demasiado débil.';
+    case 'requires-recent-login':
+      return 'Por seguridad, necesitas reautenticarte primero.';
+    default:
+      return e.message ?? 'Ocurrió un error inesperado.';
   }
+}

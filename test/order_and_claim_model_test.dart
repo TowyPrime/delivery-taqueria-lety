@@ -66,7 +66,10 @@ void main() {
     });
 
     test('acepta "PaymentIntentId" con mayúscula inicial', () {
-      final o = OrderModel.fromMap('o1', {...base(), 'PaymentIntentId': 'pi_9'});
+      final o = OrderModel.fromMap('o1', {
+        ...base(),
+        'PaymentIntentId': 'pi_9',
+      });
       expect(o.paymentIntentId, 'pi_9');
     });
 
@@ -120,10 +123,12 @@ void main() {
       expect(ClaimStatus.enRevision.value, 'en_revision');
       expect(ClaimStatus.resuelta.value, 'resuelta');
       expect(ClaimStatus.rechazada.value, 'rechazada');
-      expect(
-        ClaimType.values.map((t) => t.value),
-        ['devolucion', 'cancelacion', 'queja', 'otro'],
-      );
+      expect(ClaimType.values.map((t) => t.value), [
+        'devolucion',
+        'cancelacion',
+        'queja',
+        'otro',
+      ]);
     });
 
     test('se leen de vuelta y un valor desconocido no rompe', () {
@@ -173,21 +178,24 @@ void main() {
       expect(c.resolvedAt, DateTime(2026, 9, 3));
     });
 
-    test('reclamación recién creada (sin resolución ni fechas del servidor)', () {
-      final c = ClaimModel.fromMap('c1', {
-        'orderId': 'o1',
-        'userId': 'u1',
-        'type': 'queja',
-        'reason': 'Tardó mucho',
-        'status': 'abierta',
-        'createdAt': null,
-      });
+    test(
+      'reclamación recién creada (sin resolución ni fechas del servidor)',
+      () {
+        final c = ClaimModel.fromMap('c1', {
+          'orderId': 'o1',
+          'userId': 'u1',
+          'type': 'queja',
+          'reason': 'Tardó mucho',
+          'status': 'abierta',
+          'createdAt': null,
+        });
 
-      expect(c.folio, 'C1');
-      expect(c.resolution, isNull);
-      expect(c.refundAmount, isNull);
-      expect(c.evidenceUrls, isEmpty);
-      expect(c.status.isOpen, isTrue);
-    });
+        expect(c.folio, 'C1');
+        expect(c.resolution, isNull);
+        expect(c.refundAmount, isNull);
+        expect(c.evidenceUrls, isEmpty);
+        expect(c.status.isOpen, isTrue);
+      },
+    );
   });
 }

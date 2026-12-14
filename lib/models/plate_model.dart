@@ -1,5 +1,3 @@
-
-
 import 'package:delivery_app/models/product_model.dart';
 
 class PlateModel {
@@ -7,16 +5,16 @@ class PlateModel {
   final String name;
   final double price;
   final List<PlateItem> products;
-   
-   PlateModel({
+
+  PlateModel({
     required this.id,
     required this.name,
     required this.price,
     required this.products,
-   });
+  });
 }
 
-class PlateItem{
+class PlateItem {
   final ProductModel product;
   int quantity;
 

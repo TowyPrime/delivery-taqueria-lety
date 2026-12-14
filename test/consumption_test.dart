@@ -1,4 +1,4 @@
-import 'package:delivery_app/components/consumption_chart.dart';
+import 'package:delivery_app/widgets/profile/consumption_chart.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

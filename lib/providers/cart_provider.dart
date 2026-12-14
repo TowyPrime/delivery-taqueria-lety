@@ -51,7 +51,6 @@ class CartProvider with ChangeNotifier {
   }
 
   void addPlate(PlateModel newPlate) {
-  
     _listPlates.add(newPlate);
 
     final String uniqueId = 'plate_${DateTime.now().millisecondsSinceEpoch}';
@@ -82,7 +81,9 @@ class CartProvider with ChangeNotifier {
     if (_items[keyId]!.quantity > 1) {
       _items[keyId]!.quantity--;
     } else {
-      removeProduct(keyId); // Usa removeProduct para limpiar también si era plato
+      removeProduct(
+        keyId,
+      ); // Usa removeProduct para limpiar también si era plato
       return;
     }
     notifyListeners();
@@ -99,7 +100,8 @@ class CartProvider with ChangeNotifier {
 
   void clearCart() {
     _items.clear();
-    _listPlates.clear(); // ✅ CORREGIDO: Limpia los platos creados al vaciar el carrito
+    _listPlates
+        .clear(); // ✅ CORREGIDO: Limpia los platos creados al vaciar el carrito
     notifyListeners();
   }
 

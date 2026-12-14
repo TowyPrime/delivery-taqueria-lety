@@ -101,10 +101,7 @@ class ChatBot {
 
   Future<ChatMessage> _activeOrdersReply() async {
     if (!isLoggedIn()) {
-      return _bot(
-        ChatBotConfig.loginRequired,
-        actions: [BotAction.goToLogin],
-      );
+      return _bot(ChatBotConfig.loginRequired, actions: [BotAction.goToLogin]);
     }
 
     try {
@@ -133,10 +130,7 @@ class ChatBot {
 
   Future<ChatMessage> _claimsReply() async {
     if (!isLoggedIn()) {
-      return _bot(
-        ChatBotConfig.loginRequired,
-        actions: [BotAction.goToLogin],
-      );
+      return _bot(ChatBotConfig.loginRequired, actions: [BotAction.goToLogin]);
     }
 
     try {

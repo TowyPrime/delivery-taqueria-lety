@@ -105,11 +105,12 @@ class OrderItem {
       subtotal: _asDouble(map['subtotal']),
       type: map['type'] ?? '',
       // Los platos usan "products" (carrito) o "details" (pedido modificado).
-      products: (map['products'] as List<dynamic>? ??
-              map['details'] as List<dynamic>? ??
-              [])
-          .map((prod) => OrderProduct.fromMap(prod as Map<String, dynamic>))
-          .toList(),
+      products:
+          (map['products'] as List<dynamic>? ??
+                  map['details'] as List<dynamic>? ??
+                  [])
+              .map((prod) => OrderProduct.fromMap(prod as Map<String, dynamic>))
+              .toList(),
     );
   }
 }

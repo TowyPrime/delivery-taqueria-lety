@@ -1,6 +1,6 @@
-import 'package:delivery_app/components/widgets/app_widgets.dart';
+import 'package:delivery_app/widgets/common/app_widgets.dart';
 import 'package:delivery_app/models/claim_model.dart';
-import 'package:delivery_app/screens/claim_form_screen.dart';
+import 'package:delivery_app/screens/orders/claim_form_screen.dart';
 import 'package:delivery_app/services/claim_service.dart';
 import 'package:delivery_app/theme/app_theme.dart';
 import 'package:flutter/material.dart';
@@ -215,22 +215,28 @@ void main() {
     expect(find.textContaining('Folio #CLAIM1'), findsOneWidget);
   });
 
-  testWidgets('si el servicio rechaza, muestra el mensaje y permite reintentar', (
-    tester,
-  ) async {
-    await pumpForm(tester);
-    service.error = const ClaimException('Este pedido ya tiene una reclamación.');
-    await writeReason(tester, _reason);
-    await addPhoto(tester);
+  testWidgets(
+    'si el servicio rechaza, muestra el mensaje y permite reintentar',
+    (tester) async {
+      await pumpForm(tester);
+      service.error = const ClaimException(
+        'Este pedido ya tiene una reclamación.',
+      );
+      await writeReason(tester, _reason);
+      await addPhoto(tester);
 
-    await tester.ensureVisible(find.text('Enviar reclamación'));
-    await tester.tap(find.text('Enviar reclamación'));
-    await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Enviar reclamación'));
+      await tester.tap(find.text('Enviar reclamación'));
+      await tester.pumpAndSettle();
 
-    expect(find.text('Este pedido ya tiene una reclamación.'), findsOneWidget);
-    expect(find.byType(ClaimFormScreen), findsOneWidget);
-    expect(submitButton(tester).onPressed, isNotNull);
-  });
+      expect(
+        find.text('Este pedido ya tiene una reclamación.'),
+        findsOneWidget,
+      );
+      expect(find.byType(ClaimFormScreen), findsOneWidget);
+      expect(submitButton(tester).onPressed, isNotNull);
+    },
+  );
 
   group('ClaimSummaryCard', () {
     Future<void> pumpCard(WidgetTester tester, ClaimModel claim) async {
@@ -245,7 +251,9 @@ void main() {
       );
     }
 
-    testWidgets('abierta: folio, estado y motivo, sin respuesta', (tester) async {
+    testWidgets('abierta: folio, estado y motivo, sin respuesta', (
+      tester,
+    ) async {
       await pumpCard(
         tester,
         ClaimModel(
@@ -266,7 +274,9 @@ void main() {
       expect(find.text('Respuesta de Taquería Lety'), findsNothing);
     });
 
-    testWidgets('resuelta: muestra la respuesta y el reembolso', (tester) async {
+    testWidgets('resuelta: muestra la respuesta y el reembolso', (
+      tester,
+    ) async {
       await pumpCard(
         tester,
         ClaimModel(

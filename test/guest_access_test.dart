@@ -1,6 +1,6 @@
-import 'package:delivery_app/components/custom_app_bar.dart';
-import 'package:delivery_app/components/widgets/login_required_state.dart';
-import 'package:delivery_app/screens/login_screen.dart';
+import 'package:delivery_app/widgets/common/custom_app_bar.dart';
+import 'package:delivery_app/widgets/common/login_required_state.dart';
+import 'package:delivery_app/screens/auth/login_screen.dart';
 import 'package:delivery_app/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -46,19 +46,20 @@ void main() {
       return calls;
     }
 
-    testWidgets('invitado: solo "Iniciar sesión", sin perfil ni cerrar sesión', (
-      tester,
-    ) async {
-      final calls = await pump(tester, isGuest: true);
+    testWidgets(
+      'invitado: solo "Iniciar sesión", sin perfil ni cerrar sesión',
+      (tester) async {
+        final calls = await pump(tester, isGuest: true);
 
-      expect(find.text('Iniciar sesión'), findsOneWidget);
-      expect(find.text('Ver perfil'), findsNothing);
-      expect(find.text('Cerrar sesión'), findsNothing);
+        expect(find.text('Iniciar sesión'), findsOneWidget);
+        expect(find.text('Ver perfil'), findsNothing);
+        expect(find.text('Cerrar sesión'), findsNothing);
 
-      await tester.tap(find.text('Iniciar sesión'));
-      await tester.pumpAndSettle();
-      expect(calls, {'profile': 0, 'logout': 0, 'login': 1});
-    });
+        await tester.tap(find.text('Iniciar sesión'));
+        await tester.pumpAndSettle();
+        expect(calls, {'profile': 0, 'logout': 0, 'login': 1});
+      },
+    );
 
     testWidgets('con sesión: perfil y cerrar sesión, sin "Iniciar sesión"', (
       tester,

@@ -63,8 +63,10 @@ class DefaultFirebaseOptions {
     messagingSenderId: '542906319053',
     projectId: 'deliveryapp-42127',
     storageBucket: 'deliveryapp-42127.firebasestorage.app',
-    androidClientId: '542906319053-i7gkn6fhr47fes3tdeg8v8fkvoh0jf0v.apps.googleusercontent.com',
-    iosClientId: '542906319053-0pkhriatt7gbrb1a19n16k22k8qi7bq9.apps.googleusercontent.com',
+    androidClientId:
+        '542906319053-i7gkn6fhr47fes3tdeg8v8fkvoh0jf0v.apps.googleusercontent.com',
+    iosClientId:
+        '542906319053-0pkhriatt7gbrb1a19n16k22k8qi7bq9.apps.googleusercontent.com',
     iosBundleId: 'com.taquerialety.app',
   );
   static const FirebaseOptions macos = FirebaseOptions(

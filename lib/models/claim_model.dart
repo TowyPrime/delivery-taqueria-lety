@@ -89,7 +89,8 @@ class ClaimModel {
   });
 
   /// Folio corto para mostrar al cliente (igual que los pedidos).
-  String get folio => id.substring(0, id.length < 6 ? id.length : 6).toUpperCase();
+  String get folio =>
+      id.substring(0, id.length < 6 ? id.length : 6).toUpperCase();
 
   factory ClaimModel.fromFirestore(DocumentSnapshot doc) =>
       ClaimModel.fromMap(doc.id, doc.data() as Map<String, dynamic>);

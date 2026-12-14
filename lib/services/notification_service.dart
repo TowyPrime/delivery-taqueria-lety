@@ -33,7 +33,8 @@ class NotificationService {
           const AndroidNotificationChannel(
             'order_channel_id',
             'Actualizaciones de pedidos',
-            description: 'Notifica cuando hay cambios en el estado de tu pedido',
+            description:
+                'Notifica cuando hay cambios en el estado de tu pedido',
             importance: Importance.max,
           ),
         );

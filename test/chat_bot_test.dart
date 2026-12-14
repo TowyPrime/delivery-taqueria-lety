@@ -2,8 +2,8 @@ import 'package:delivery_app/config/chat_bot_config.dart';
 import 'package:delivery_app/models/chat_message.dart';
 import 'package:delivery_app/models/claim_model.dart';
 import 'package:delivery_app/models/order_model.dart';
-import 'package:delivery_app/screens/chat_screen.dart';
-import 'package:delivery_app/screens/login_screen.dart';
+import 'package:delivery_app/screens/chat/chat_screen.dart';
+import 'package:delivery_app/screens/auth/login_screen.dart';
 import 'package:delivery_app/services/chat_bot.dart';
 import 'package:delivery_app/theme/app_theme.dart';
 import 'package:flutter/material.dart';
@@ -76,7 +76,10 @@ void main() {
     });
 
     test('estado de pedidos', () {
-      expect(ChatBot.detectIntent('¿dónde está mi pedido?'), BotIntent.activeOrders);
+      expect(
+        ChatBot.detectIntent('¿dónde está mi pedido?'),
+        BotIntent.activeOrders,
+      );
       expect(ChatBot.detectIntent('cuánto tarda'), BotIntent.activeOrders);
     });
 
@@ -85,11 +88,17 @@ void main() {
         ChatBot.detectIntent('seguimiento de mi reclamación'),
         BotIntent.claims,
       );
-      expect(ChatBot.detectIntent('tengo una queja de mi pedido'), BotIntent.claims);
+      expect(
+        ChatBot.detectIntent('tengo una queja de mi pedido'),
+        BotIntent.claims,
+      );
     });
 
     test('asesor / WhatsApp tiene prioridad sobre todo', () {
-      expect(ChatBot.detectIntent('quiero hablar con un asesor'), BotIntent.advisor);
+      expect(
+        ChatBot.detectIntent('quiero hablar con un asesor'),
+        BotIntent.advisor,
+      );
       expect(ChatBot.detectIntent('pásame tu whatsapp'), BotIntent.advisor);
       expect(
         ChatBot.detectIntent('una devolución, con un asesor por favor'),
@@ -99,7 +108,10 @@ void main() {
 
     test('saludo y desconocido', () {
       expect(ChatBot.detectIntent('HOLA'), BotIntent.greeting);
-      expect(ChatBot.detectIntent('Hola, quiero una devolución'), BotIntent.returns);
+      expect(
+        ChatBot.detectIntent('Hola, quiero una devolución'),
+        BotIntent.returns,
+      );
       expect(ChatBot.detectIntent('asdf qwerty'), BotIntent.unknown);
     });
   });
@@ -133,36 +145,48 @@ void main() {
       expect(r.single.text, ChatBotConfig.claimsEmpty);
     });
 
-    test('reclamaciones: lista folio, pedido, estado, fecha y respuesta', () async {
-      final r = await _bot(
-        claims: [
-          _claim('abc123xyz', ClaimStatus.enRevision),
-          _claim(
-            'def456uvw',
-            ClaimStatus.resuelta,
-            orderId: 'zzz999qqq',
-            resolution: 'Reembolso aprobado',
-            createdAt: DateTime(2026, 8, 1),
-          ),
-        ],
-      ).respondTo(BotIntent.claims);
+    test(
+      'reclamaciones: lista folio, pedido, estado, fecha y respuesta',
+      () async {
+        final r = await _bot(
+          claims: [
+            _claim('abc123xyz', ClaimStatus.enRevision),
+            _claim(
+              'def456uvw',
+              ClaimStatus.resuelta,
+              orderId: 'zzz999qqq',
+              resolution: 'Reembolso aprobado',
+              createdAt: DateTime(2026, 8, 1),
+            ),
+          ],
+        ).respondTo(BotIntent.claims);
 
-      final text = r.single.text;
-      expect(text, contains(ChatBotConfig.claimsIntro));
-      expect(text, contains('#ABC123 · Pedido #ORD123 · En revisión · 12/09/2026'));
-      expect(text, contains('#DEF456 · Pedido #ZZZ999 · Resuelta · 01/08/2026'));
-      expect(text, contains('Respuesta: Reembolso aprobado'));
-      expect(text, contains(ChatBotConfig.claimsFooter));
-      expect(r.single.actions, [BotAction.openWhatsApp]);
-    });
+        final text = r.single.text;
+        expect(text, contains(ChatBotConfig.claimsIntro));
+        expect(
+          text,
+          contains('#ABC123 · Pedido #ORD123 · En revisión · 12/09/2026'),
+        );
+        expect(
+          text,
+          contains('#DEF456 · Pedido #ZZZ999 · Resuelta · 01/08/2026'),
+        );
+        expect(text, contains('Respuesta: Reembolso aprobado'));
+        expect(text, contains(ChatBotConfig.claimsFooter));
+        expect(r.single.actions, [BotAction.openWhatsApp]);
+      },
+    );
 
-    test('reclamaciones: si falla la consulta responde con error y asesor', () async {
-      final r = await _bot(
-        claimsError: Exception('sin red'),
-      ).respondTo(BotIntent.claims);
-      expect(r.single.text, ChatBotConfig.errorLoadingClaims);
-      expect(r.single.actions, [BotAction.openWhatsApp]);
-    });
+    test(
+      'reclamaciones: si falla la consulta responde con error y asesor',
+      () async {
+        final r = await _bot(
+          claimsError: Exception('sin red'),
+        ).respondTo(BotIntent.claims);
+        expect(r.single.text, ChatBotConfig.errorLoadingClaims);
+        expect(r.single.actions, [BotAction.openWhatsApp]);
+      },
+    );
 
     test('pedidos activos sin sesión: pide login y no consulta', () async {
       var loaded = false;
@@ -196,11 +220,16 @@ void main() {
       expect(r.single.text, ChatBotConfig.activeOrdersEmpty);
     });
 
-    test('pedidos activos: si falla la consulta responde con error y asesor', () async {
-      final r = await _bot(error: Exception('sin red')).respondTo(BotIntent.activeOrders);
-      expect(r.single.text, ChatBotConfig.errorLoadingOrders);
-      expect(r.single.actions, [BotAction.openWhatsApp]);
-    });
+    test(
+      'pedidos activos: si falla la consulta responde con error y asesor',
+      () async {
+        final r = await _bot(
+          error: Exception('sin red'),
+        ).respondTo(BotIntent.activeOrders);
+        expect(r.single.text, ChatBotConfig.errorLoadingOrders);
+        expect(r.single.actions, [BotAction.openWhatsApp]);
+      },
+    );
 
     test('desconocido: respuesta de ayuda', () async {
       final r = await _bot().respondTo(BotIntent.unknown);
@@ -239,7 +268,9 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('muestra la bienvenida y las 4 respuestas rápidas', (tester) async {
+    testWidgets('muestra la bienvenida y las 4 respuestas rápidas', (
+      tester,
+    ) async {
       await pump(tester);
 
       expect(find.text(ChatBotConfig.welcome), findsOneWidget);
@@ -253,19 +284,22 @@ void main() {
       }
     });
 
-    testWidgets('respuesta rápida: aparece la pregunta y la respuesta del bot', (
+    testWidgets(
+      'respuesta rápida: aparece la pregunta y la respuesta del bot',
+      (tester) async {
+        await pump(tester);
+
+        await tapChip(tester, ChatBotConfig.quickReturns);
+
+        // La pregunta queda como burbuja del usuario (además del chip).
+        expect(find.text(ChatBotConfig.quickReturns), findsNWidgets(2));
+        expect(find.text(ChatBotConfig.returnsInfo), findsOneWidget);
+      },
+    );
+
+    testWidgets('texto libre: detecta la intención y ofrece WhatsApp', (
       tester,
     ) async {
-      await pump(tester);
-
-      await tapChip(tester, ChatBotConfig.quickReturns);
-
-      // La pregunta queda como burbuja del usuario (además del chip).
-      expect(find.text(ChatBotConfig.quickReturns), findsNWidgets(2));
-      expect(find.text(ChatBotConfig.returnsInfo), findsOneWidget);
-    });
-
-    testWidgets('texto libre: detecta la intención y ofrece WhatsApp', (tester) async {
       var opened = 0;
       await pump(
         tester,
@@ -275,7 +309,10 @@ void main() {
         },
       );
 
-      await tester.enterText(find.byType(TextField), 'quiero hablar con un asesor');
+      await tester.enterText(
+        find.byType(TextField),
+        'quiero hablar con un asesor',
+      );
       await tester.tap(find.byTooltip('Enviar'));
       await tester.pumpAndSettle();
 

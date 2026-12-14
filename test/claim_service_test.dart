@@ -148,10 +148,7 @@ void main() {
     });
 
     test('un pedido de otro usuario no se puede reclamar', () async {
-      await expectLater(
-        create(userId: 'otro'),
-        throwsA(isA<ClaimException>()),
-      );
+      await expectLater(create(userId: 'otro'), throwsA(isA<ClaimException>()));
       expect(uploads, isEmpty);
     });
 
@@ -201,16 +198,19 @@ void main() {
           'createdAt': Timestamp.fromDate(at),
         });
 
-    test('fetchUserClaims: solo las del usuario, de la más nueva a la más vieja', () async {
-      await seed('vieja', 'u1', DateTime(2026, 1, 1));
-      await seed('nueva', 'u1', DateTime(2026, 3, 1));
-      await seed('media', 'u1', DateTime(2026, 2, 1));
-      await seed('ajena', 'u2', DateTime(2026, 4, 1));
+    test(
+      'fetchUserClaims: solo las del usuario, de la más nueva a la más vieja',
+      () async {
+        await seed('vieja', 'u1', DateTime(2026, 1, 1));
+        await seed('nueva', 'u1', DateTime(2026, 3, 1));
+        await seed('media', 'u1', DateTime(2026, 2, 1));
+        await seed('ajena', 'u2', DateTime(2026, 4, 1));
 
-      final claims = await service.fetchUserClaims('u1');
+        final claims = await service.fetchUserClaims('u1');
 
-      expect(claims.map((c) => c.id), ['nueva', 'media', 'vieja']);
-    });
+        expect(claims.map((c) => c.id), ['nueva', 'media', 'vieja']);
+      },
+    );
 
     test('fetchUserClaims respeta el límite', () async {
       await seed('a', 'u1', DateTime(2026, 1, 1));

@@ -3,7 +3,7 @@ import 'package:delivery_app/providers/auth_provider.dart';
 import 'package:delivery_app/providers/cart_provider.dart';
 import 'package:delivery_app/providers/order_provider.dart';
 import 'package:delivery_app/providers/user_provider.dart';
-import 'package:delivery_app/screens/login_screen.dart';
+import 'package:delivery_app/screens/auth/login_screen.dart';
 import 'package:delivery_app/services/claim_service.dart';
 import 'package:delivery_app/services/google_auth_service.dart';
 import 'package:delivery_app/services/notification_service.dart';

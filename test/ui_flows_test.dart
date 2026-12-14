@@ -1,9 +1,9 @@
-import 'package:delivery_app/components/widgets/app_widgets.dart';
-import 'package:delivery_app/components/widgets/menu/list_view_menu.dart';
+import 'package:delivery_app/widgets/common/app_widgets.dart';
+import 'package:delivery_app/widgets/menu/list_view_menu.dart';
 import 'package:delivery_app/models/product_model.dart';
 import 'package:delivery_app/providers/cart_provider.dart';
-import 'package:delivery_app/screens/login_screen.dart';
-import 'package:delivery_app/screens/register_screen.dart';
+import 'package:delivery_app/screens/auth/login_screen.dart';
+import 'package:delivery_app/screens/auth/register_screen.dart';
 import 'package:delivery_app/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -52,18 +52,19 @@ void main() {
   setUpAll(loadTestFonts);
 
   group('Login', () {
-    testWidgets('"Crea una aquí" abre el registro sin diálogo de confirmación', (
-      tester,
-    ) async {
-      _phoneSize(tester);
-      await tester.pumpWidget(_app(const LoginScreen()));
+    testWidgets(
+      '"Crea una aquí" abre el registro sin diálogo de confirmación',
+      (tester) async {
+        _phoneSize(tester);
+        await tester.pumpWidget(_app(const LoginScreen()));
 
-      await tester.tap(find.text('Crea una aquí'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('Crea una aquí'));
+        await tester.pumpAndSettle();
 
-      expect(find.byType(AlertDialog), findsNothing);
-      expect(find.byType(RegisterScreen), findsOneWidget);
-    });
+        expect(find.byType(AlertDialog), findsNothing);
+        expect(find.byType(RegisterScreen), findsOneWidget);
+      },
+    );
   });
 
   group('Menú', () {
