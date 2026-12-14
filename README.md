@@ -17,4 +17,8 @@ hasta que llega a casa.
 - **Asistente de chat** basado en reglas, con salida a WhatsApp.
 - **Perfil** con datos de entrega y gráfica de consumo.
 
+  ### Capturas
+  <img width="1080" height="2412" alt="login_screen" src="https://github.com/user-attachments/assets/5a4dec08-005a-4316-99ff-9b65fff5a3a9" />
+
+
 
