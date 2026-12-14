@@ -18,9 +18,13 @@ hasta que llega a casa.
 - **Perfil** con datos de entrega y gráfica de consumo.
 
   ### Capturas
-  <img width="600" height="1200" alt="login_screen" src="https://github.com/user-attachments/assets/5a4dec08-005a-4316-99ff-9b65fff5a3a9" />
-  <img width="600" height="1200" alt="Deshboard" src="https://github.com/user-attachments/assets/91b5bc1c-f1b6-439c-929e-cd1244e98904" />
-  <img width="600" height="1200" alt="Menu_screen" src="https://github.com/user-attachments/assets/b76b2484-5931-49f2-95c0-193e362cb3d3" />
+  <img width="300" height="600" alt="login_screen" src="https://github.com/user-attachments/assets/5a4dec08-005a-4316-99ff-9b65fff5a3a9" />
+  <img width="300" height="600" alt="Deshboard" src="https://github.com/user-attachments/assets/91b5bc1c-f1b6-439c-929e-cd1244e98904" />
+  <img width="300" height="600" alt="Menu_screen" src="https://github.com/user-attachments/assets/b76b2484-5931-49f2-95c0-193e362cb3d3" />
+  <img width="300" height="600" alt="Cart_screen" src="https://github.com/user-attachments/assets/3ff066c7-b2b1-4372-be0d-ba521dab037e" />
+  <img width="300" height="600" alt="notifications_screen" src="https://github.com/user-attachments/assets/679df78d-2253-4385-b71e-aad06e6fc54a" />
+
+
 
 
 
