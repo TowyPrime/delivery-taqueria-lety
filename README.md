@@ -18,11 +18,11 @@ hasta que llega a casa.
 - **Perfil** con datos de entrega y gráfica de consumo.
 
   ### Capturas
-  **Login screen**
+  # Login screen
   <img width="800" height="1200" alt="login_screen" src="https://github.com/user-attachments/assets/5a4dec08-005a-4316-99ff-9b65fff5a3a9" />
-  **DeshBoard**
+  ### Deshboard
   <img width="800" height="1200" alt="Deshboard" src="https://github.com/user-attachments/assets/91b5bc1c-f1b6-439c-929e-cd1244e98904" />
-  **Menu screen**
+  ## Menu sreen
   <img width="800" height="1200" alt="Menu_screen" src="https://github.com/user-attachments/assets/b76b2484-5931-49f2-95c0-193e362cb3d3" />
 
 
