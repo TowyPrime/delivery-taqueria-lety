@@ -44,8 +44,7 @@ class GoogleAuthService {
 
   static Future<GoogleSignInAccount?> signIn() async {
     if (_googleSignIn.supportsAuthenticate()) {
-      await _googleSignIn.authenticate();
-      return _currentUser;
+      return _googleSignIn.authenticate();
     } else {
       throw UnsupportedError(
         'Este dispositivo o plataforma no soporta el método de autenticación actual.',

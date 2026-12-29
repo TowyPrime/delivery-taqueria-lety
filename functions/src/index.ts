@@ -23,6 +23,9 @@ interface LineaProducto {
   quantity: number;
 }
 
+type Channel = "app" | "local";
+type OrderType = "mesa" | "barra" | "para llevar" | "domicilio";
+
 interface LineaCarrito {
   type: "individual" | "plato";
   quantity: number;
@@ -278,6 +281,9 @@ export const createCheckout = onCall(
       request.auth?.token.email ||
       "cliente";
 
+    const channel: Channel = "app";
+    const orderType: OrderType = "domicilio";
+
     await orderRef.set({
       userId: uid,
       userName,
@@ -290,6 +296,8 @@ export const createCheckout = onCall(
       paymentIntentId: intent.id,
       hasClaim: false,
       claimId: null,
+      channel,
+      orderType,
       createdAt: FieldValue.serverTimestamp(),
     });
 
@@ -497,13 +505,18 @@ export const notifyOrderStatus = onDocumentUpdated(
     // Cancelaciones que el propio cliente o la limpieza provocaron: sin push
     if (
       despues.status === "cancelado" &&
-      ["cancelado_por_cliente", "pago_no_completado"].includes(despues.cancelReason)
+      ["cancelado_por_cliente", "pago_no_completado"].includes(
+        despues.cancelReason,
+      )
     ) {
       logger.info("Sin push: cancelación del cliente o limpieza", { orderId });
       return;
     }
 
-    const tokensRef = db.collection("users").doc(despues.userId).collection("fcmTokens");
+    const tokensRef = db
+      .collection("users")
+      .doc(despues.userId)
+      .collection("fcmTokens");
     const tokens = (await tokensRef.get()).docs.map((d) => d.id);
     if (tokens.length === 0) {
       logger.warn("Sin push: el usuario no tiene tokens", {
