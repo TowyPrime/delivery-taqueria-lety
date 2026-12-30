@@ -121,7 +121,7 @@ class OrderDetailWidget extends StatelessWidget {
                 else
                   for (final item in items) ...[
                     _ItemCard(item: item),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 4),
                   ],
               ],
             ),
@@ -133,7 +133,7 @@ class OrderDetailWidget extends StatelessWidget {
               left: 20,
               right: 20,
               top: 14,
-              bottom: MediaQuery.of(context).viewInsets.bottom + 24,
+              bottom: MediaQuery.of(context).viewInsets.bottom + 50,
             ),
             decoration: const BoxDecoration(
               color: AppColors.surface,
