@@ -9,6 +9,7 @@ import 'package:delivery_app/screens/auth/register_screen.dart';
 import 'package:delivery_app/screens/profile/permissions_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:delivery_app/widgets/common/privacy_policy_dialog.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 /// Lleva al usuario (típicamente un invitado) a la pantalla de inicio de
 /// sesión, limpiando la pila para que "atrás" no regrese a la app.
@@ -88,9 +89,23 @@ class _LoginScreenState extends State<LoginScreen> {
 
       _showSuccessSnackBar('Inicio de sesión exitoso');
       _handlePostLogin(); // Maneja la lógica después del inicio de sesión
-    } catch (e) {
+    } on GoogleSignInException catch (e) {
+      debugPrint('GoogleSignInException: $e');
       if (!mounted) return;
-      _showErrorSnackBar('Ocurrió un error al intentar iniciar sesión: $e');
+
+      if (e.code == GoogleSignInExceptionCode.canceled) {
+        return;
+      }
+
+      _showErrorSnackBar(
+        'No se pudo iniciar sesión con Google. Intenta de nuevo.',
+      );
+    } catch (e) {
+      debugPrint('Error al iniciar sesión con cuenta Google: $e');
+      if (!mounted) return;
+      _showErrorSnackBar(
+        'No se pudo iniciar sesión con Google. Intenta de nuevo.',
+      );
     } finally {
       if (mounted) {
         setState(() {
