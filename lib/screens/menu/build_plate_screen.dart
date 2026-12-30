@@ -5,6 +5,7 @@ import 'package:delivery_app/theme/app_theme.dart';
 import 'package:delivery_app/models/product_model.dart';
 import 'package:delivery_app/models/plate_model.dart';
 import 'package:delivery_app/providers/cart_provider.dart';
+import 'package:delivery_app/widgets/menu/quantity_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -62,6 +63,12 @@ class _BuildPlateScreenState extends State<BuildPlateScreen> {
   void _addProductToPlate(String productId) {
     setState(() {
       _selectedProducts[productId] = (_selectedProducts[productId] ?? 0) + 1;
+    });
+  }
+
+  void _addProductWithQuantityToPlate(String productId, int quantity) {
+    setState(() {
+      _selectedProducts[productId] = quantity;
     });
   }
 
@@ -273,8 +280,18 @@ class _BuildPlateScreenState extends State<BuildPlateScreen> {
                             else
                               IconButton.filled(
                                 tooltip: 'Agregar ${producto.name}',
-                                onPressed: () =>
-                                    _addProductToPlate(producto.id),
+                                onPressed: () => showQuantityDialog(
+                                  context,
+                                  product: producto,
+                                  confirmLabel: 'Agregar al plato',
+                                  note: 'Estamos terminando de armar el plato',
+                                  onConfirm: (quantity) {
+                                    _addProductWithQuantityToPlate(
+                                      producto.id,
+                                      quantity,
+                                    );
+                                  },
+                                ),
                                 style: IconButton.styleFrom(
                                   backgroundColor: AppColors.primary,
                                   foregroundColor: Colors.white,

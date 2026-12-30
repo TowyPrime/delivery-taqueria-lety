@@ -214,6 +214,7 @@ class QuantityStepper extends StatelessWidget {
   final int value;
   final VoidCallback? onDecrement;
   final VoidCallback? onIncrement;
+  final VoidCallback? onValueTap;
   final bool large;
 
   const QuantityStepper({
@@ -221,6 +222,7 @@ class QuantityStepper extends StatelessWidget {
     required this.value,
     this.onDecrement,
     this.onIncrement,
+    this.onValueTap,
     this.large = false,
   });
 
@@ -241,14 +243,17 @@ class QuantityStepper extends StatelessWidget {
             size: box,
             onPressed: onDecrement,
           ),
-          SizedBox(
-            width: large ? 44 : 30,
-            child: Text(
-              '$value',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: large ? 20 : 16,
-                fontWeight: FontWeight.w800,
+          InkWell(
+            onTap: onValueTap,
+            child: SizedBox(
+              width: large ? 44 : 30,
+              child: Text(
+                '$value',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: large ? 20 : 16,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
             ),
           ),
