@@ -27,9 +27,17 @@ class _BuildPlateScreenState extends State<BuildPlateScreen> {
   // Mapa para controlar productos en el plato
   final Map<String, int> _selectedProducts = {};
 
+  // Se crea una sola vez: si se creara en build, cada setState volvería a
+  // suscribirse y la pantalla parpadearía con el indicador de carga
+  late final Stream<QuerySnapshot<Map<String, dynamic>>> _productsStream;
+
   @override
   void initState() {
     super.initState();
+    _productsStream = FirebaseFirestore.instance
+        .collection('products')
+        .where('isPackage', isEqualTo: false)
+        .snapshots();
     if (widget.initialProductId.isNotEmpty) {
       _selectedProducts[widget.initialProductId] =
           widget.initialProductQuantity;
@@ -66,10 +74,22 @@ class _BuildPlateScreenState extends State<BuildPlateScreen> {
     });
   }
 
-  void _addProductWithQuantityToPlate(String productId, int quantity) {
+  void _setProductQuantity(String productId, int quantity) {
     setState(() {
       _selectedProducts[productId] = quantity;
     });
+  }
+
+  Future<void> _editQuantity(ProductModel product, int currentQuantity) async {
+    final int? quantity = await showQuantityInputDialog(
+      context,
+      title: product.name,
+      initialValue: currentQuantity,
+    );
+
+    // null: canceló o dejó un valor no válido
+    if (quantity == null || !mounted) return;
+    _setProductQuantity(product.id, quantity);
   }
 
   void _removeProductToPlate(String productId) {
@@ -123,10 +143,7 @@ class _BuildPlateScreenState extends State<BuildPlateScreen> {
         showBackButton: true,
       ),
       body: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-        stream: FirebaseFirestore.instance
-            .collection('products')
-            .where('isPackage', isEqualTo: false)
-            .snapshots(),
+        stream: _productsStream,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
@@ -276,22 +293,23 @@ class _BuildPlateScreenState extends State<BuildPlateScreen> {
                                     _removeProductToPlate(producto.id),
                                 onIncrement: () =>
                                     _addProductToPlate(producto.id),
+                                onValueTap: () =>
+                                    _editQuantity(producto, cantidadActual),
                               )
                             else
                               IconButton.filled(
                                 tooltip: 'Agregar ${producto.name}',
-                                onPressed: () => showQuantityDialog(
-                                  context,
-                                  product: producto,
-                                  confirmLabel: 'Agregar al plato',
-                                  note: 'Estamos terminando de armar el plato',
-                                  onConfirm: (quantity) {
-                                    _addProductWithQuantityToPlate(
-                                      producto.id,
-                                      quantity,
-                                    );
-                                  },
-                                ),
+                                onPressed: () async {
+                                  final int? quantity =
+                                      await showQuantityInputDialog(
+                                        context,
+                                        title: 'Agregar al plato',
+                                        initialValue: 1,
+                                      );
+                                  if (quantity != null) {
+                                    _setProductQuantity(producto.id, quantity);
+                                  }
+                                },
                                 style: IconButton.styleFrom(
                                   backgroundColor: AppColors.primary,
                                   foregroundColor: Colors.white,

@@ -246,13 +246,15 @@ class QuantityStepper extends StatelessWidget {
           InkWell(
             onTap: onValueTap,
             child: SizedBox(
+              height: box,
               width: large ? 44 : 30,
-              child: Text(
-                '$value',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: large ? 20 : 16,
-                  fontWeight: FontWeight.w800,
+              child: Center(
+                child: Text(
+                  '$value',
+                  style: TextStyle(
+                    fontSize: large ? 20 : 16,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
             ),
